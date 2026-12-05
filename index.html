@@ -527,10 +527,15 @@ section[id]{scroll-margin-top:90px}
 .modal-price .installment-next strong{font-size:15px;letter-spacing:normal;font-weight:700;color:#9d0d34;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.modal-price .installment-amount{font-size:32px}.modal-price .installment-unit,.modal-price .installment-period{font-size:13px}.modal-price .installment-next{font-size:13px}.modal-price .installment-next strong{font-size:14px}}
 
+
+/* Keep the close control outside the scrolling product content. */
+.modal{display:flex;flex-direction:column;overflow:hidden;max-height:min(90vh,850px);max-height:min(90dvh,850px)}
+#modalBody{flex:1 1 auto;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.modal-close{flex:none;box-shadow:0 2px 10px rgba(72,9,28,.12)}
 </style>
 </head>
 <body>
-<div class="announcement">S HOME APPLIANCES <span>·</span> PRODUCT CATALOGUE <span>·</span> ANSURAN TERTAKLUK PADA KELULUSAN</div>
+<div class="announcement">S HOME APPLIANCES <span>·</span> PRODUCT CATALOGUE</div>
 <header class="site-header"><div class="site-container nav-inner">
   <a href="#atas" aria-label="S Home Appliances, kembali ke atas"><img id="brandLogo" class="brand-logo" alt="S Home Appliances — Since 1906"></a>
   <nav class="nav-links" aria-label="Navigasi utama"><a href="#promosi">Promo</a><a href="#produk">Semua Produk</a><a href="#pemasangan">Info Pemasangan</a><a href="#cara-mohon">Cara Apply</a></nav>
@@ -639,7 +644,7 @@ function update(){
 function reset(){activeCategory='all';keyword='';sort='recommended';$('#search').value='';$('#sort').value='recommended';update();}
 function detailsText(p){const r=p.more.length?`RM${p.more[0].price}/bulan (bulan 1–6), kemudian RM${p.more[1].price}/bulan (bulan 7–60)`:`RM${p.price}/bulan untuk ${p.duration} bulan`;return `${p.label}\nModel: ${p.model}\nAnsuran bulanan: ${r}\n${p.features.map(x=>'• '+x).join('\n')}\n${p.dim?'Dimensi: '+p.dim+'\n':''}${p.note?p.note+'\n':''}Ansuran tertakluk kepada kelulusan. Terma dan syarat dikenakan.`;}
 function modalMarkup(p){const first=p.more.length?p.more[0].price:p.price;const period=p.more.length?safe(p.more[0].months):`Tempoh ansuran: ${p.duration} bulan`;const priceDesc=`<div class="installment-main"><strong class="installment-amount">RM${first}</strong><span class="installment-unit">/ bulan</span></div><div class="installment-period">${period}</div>${p.more.slice(1).map(t=>`<div class="installment-next"><span>${safe(t.months)}</span><strong>RM${t.price} / bulan</strong></div>`).join('')}`;return `<div class="modal-body"><div class="modal-img"><img src="${IMAGES[p.image]}" alt="${safe(p.label)}"></div><div class="modal-content"><span class="eyebrow">${safe(p.tag||'Butiran produk')}</span><h2 id="modalTitle">${safe(p.label)}</h2><div class="subtitle">Model: ${safe(p.model)}</div><div class="modal-price">${priceDesc}</div><div class="modal-features">${p.features.map(x=>`<div>${safe(x)}</div>`).join('')}${p.dim?`<div>Dimensi: ${safe(p.dim)}</div>`:''}</div>${p.note?`<p class="modal-note">${safe(p.note)}</p>`:''}<p class="modal-note">Ansuran tertakluk kepada kelulusan. Imej untuk ilustrasi. Maklumat tertakluk pada terma semasa.</p><div class="modal-cta"><button type="button" class="btn btn-primary" data-whatsapp="${p.id}">Chat WhatsApp</button><button type="button" class="btn btn-outline" data-copy="${p.id}">Copy Info</button></div><p class="small-logo" style="margin-top:15px">S Home Appliances</p></div></div>`;}
-function openModal(id){const p=PRODUCTS.find(p=>p.id===id);if(!p)return;activeProduct=p;$('#modalBody').innerHTML=modalMarkup(p);$('#modalScrim').hidden=false;document.body.style.overflow='hidden';$('#modalScrim .modal').scrollTop=0;$('#modalClose').focus({preventScroll:true});}
+function openModal(id){const p=PRODUCTS.find(p=>p.id===id);if(!p)return;activeProduct=p;$('#modalBody').innerHTML=modalMarkup(p);$('#modalScrim').hidden=false;document.body.style.overflow='hidden';$('#modalBody').scrollTop=0;$('#modalClose').focus({preventScroll:true});}
 function closeModal(){if($('#modalScrim').hidden)return;$('#modalScrim').hidden=true;document.body.style.overflow='';activeProduct=null;}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2400);}
 async function copyProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const info=detailsText(p)+(productLink(p.id)?'\n\nLink produk: '+productLink(p.id):'');if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(info);toast('Info produk dah disalin.');return;}catch(e){}}const ta=document.createElement('textarea');ta.value=info;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Info produk dah disalin.':'Tak dapat copy secara automatik. Sila salin secara manual.');}
